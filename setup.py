@@ -21,7 +21,8 @@ setup(
     name='assigner',
 
     # Derive version from git tags
-    use_scm_version=True,
+    # use_scm_version=True,
+    version="3.1.4",
 
     description='Automatically assign programming homework to students on GitLab',
     long_description=long_description,

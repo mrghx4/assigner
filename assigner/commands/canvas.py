@@ -81,13 +81,14 @@ def import_from_canvas(conf, backend, args):
 def print_canvas_courses(conf, _):
     """Show a list of current teacher's courses from Canvas via the API.
     """
-    if 'canvas-token' not in conf:
+    token = os.getenv("ASSIGNER_CANVAS_TOKEN") or conf.get("canvas-token")
+    if not token:
         logger.error("canvas-token configuration is missing! Please set the Canvas API access "
                      "token before attempting to use Canvas API functionality")
         print("Canvas course listing failed: missing Canvas API access token.")
         return
 
-    canvas = CanvasAPI(conf["canvas-token"], conf["canvas-host"])
+    canvas = CanvasAPI(token, conf["canvas-host"])
 
     try:
         courses = canvas.get_instructor_courses()
