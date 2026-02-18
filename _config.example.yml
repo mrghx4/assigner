@@ -2,14 +2,18 @@
 backend:
   host: https://git-classes.mst.edu/  # Hostname of your gitlab server
   name: gitlab
+  #OPTIONAL assigner can take token as ENV ASSIGNER_GITLAB_TOKEN instead of reading the token from the config file. 
+  #  This can allow more secure implementation, as it avoids storing the token in plaintext on disk.
   token: xxxxxxxxxxxxxxxx  # Your GitLab API token, retrievable from your gitlab settings page
 
 namespace: 2016-Fall-CS1001  # Group (or user) to create repositories under
 semester: 2016-FS  # The semester: the year followed by one of -FS, -SP, or -SS
 
 # Optional; for canvas integration
+#OPTIONAL assigner can take token as ENV ASSIGNER_CANVAS_TOKEN instead of reading the token from the config file. 
+  #  This can allow more secure implementation, as it avoids storing the token in plaintext on disk.
 canvas-token: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # Your Canvas API token, retrievable from your Canvas settings page
-canvas-host: mst.instructure.com  # Hostname of your Canvas server
+canvas-host: umsystem.instructure.com  # Hostname of your Canvas server
 
 # We recommend using one of the import commands to automatically populate the roster
 roster:

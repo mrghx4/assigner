@@ -99,11 +99,20 @@ class GitlabRepo(RepoBase):
         logging.debug("%s is valid.", self.name_with_namespace)
 
         return self
+    
+    #Helper method to resolve Gitlab token from environment variable or (fall back) configuration file
+    def _resolve_gitlab_token(config) -> str:
+        token = os.getenv("ASSIGNER_GITLAB_TOKEN") or config.get("token")
+        if not token:
+            raise RepoError(
+                "Missing GitLab token. Set ASSIGNER_GITLAB_TOKEN or add backend.token to .config.yml"
+            )
+        return token
 
     @classmethod
     def _cls_gl_get(cls, config, path, params={}):
         """Make a Gitlab GET request"""
-        headers = {"Private-Token": config["token"]}
+        headers = {"Private-Token": cls._resolve_gitlab_token(config)}
         url = urljoin(config["host"], "/api/v4" + path)
         r = requests.get(url, params=params, headers=headers)
         r.raise_for_status()
@@ -112,7 +121,7 @@ class GitlabRepo(RepoBase):
     @classmethod
     def _cls_gl_get_raw(cls, config, path, params={}):
         """Make a Gitlab GET request whose response is not JSON"""
-        headers = {"Private-Token": config["token"]}
+        headers = {"Private-Token": cls._resolve_gitlab_token(config)}
         url = urljoin(config["host"], "/api/v4" + path)
         r = requests.get(url, params=params, headers=headers)
         r.raise_for_status()
@@ -121,7 +130,7 @@ class GitlabRepo(RepoBase):
     @classmethod
     def _cls_gl_post(cls, config, path, payload={}, params={}):
         """Make a Gitlab POST request"""
-        headers = {"Private-Token": config["token"]}
+        headers = {"Private-Token": cls._resolve_gitlab_token(config)}
         url = urljoin(config["host"], "/api/v4" + path)
         r = requests.post(url, params=params, data=payload, headers=headers)
         r.raise_for_status()
@@ -130,7 +139,7 @@ class GitlabRepo(RepoBase):
     @classmethod
     def _cls_gl_put(cls, config, path, payload={}, params={}):
         """Make a Gitlab PUT request"""
-        headers = {"Private-Token": config["token"]}
+        headers = {"Private-Token": cls._resolve_gitlab_token(config)}
         url = urljoin(config["host"], "/api/v4" + path)
         r = requests.put(url, params=params, data=payload, headers=headers)
         r.raise_for_status()
@@ -139,7 +148,7 @@ class GitlabRepo(RepoBase):
     @classmethod
     def _cls_gl_delete(cls, config, path, params={}):
         """Make a Gitlab DELETE request"""
-        headers = {"Private-Token": config["token"]}
+        headers = {"Private-Token": cls._resolve_gitlab_token(config)}
         url = urljoin(config["host"], "/api/v4" + path)
         r = requests.delete(url, params=params, headers=headers)
         r.raise_for_status()
@@ -550,7 +559,7 @@ class GitlabTemplateRepo(GitlabRepo, TemplateRepoBase):
             raiseRepositoryAlreadyExists(e)
             raise e
 
-        return cls.from_url(result["http_url_to_repo"], config["token"])
+        return cls.from_url(result["http_url_to_repo"], cls._resolve_gitlab_token(config))
 
     def push_to(self, student_repo, branch):
         r = git.Remote.add(self.repo, student_repo.name, student_repo.ssh_url)
@@ -581,7 +590,7 @@ class GitlabStudentRepo(GitlabRepo, StudentRepoBase):
             raiseRepositoryAlreadyExists(e)
             raise e
 
-        return cls.from_url(result["http_url_to_repo"], base_repo.config["token"])
+        return cls.from_url(result["http_url_to_repo"], cls._resolve_gitlab_token(base_repo.config))
 
     @classmethod
     def build_name(cls, semester, section, assignment, user):

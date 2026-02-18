@@ -82,14 +82,15 @@ class OptionalCanvas:
     @classmethod
     def get_api(cls, conf: Config) -> CanvasAPI:
         if not cls._api:
-            if "canvas-token" not in conf:
+            token = os.getenv("ASSIGNER_CANVAS_TOKEN") or conf.get("canvas-token")
+            if not token:
                 logger.error(
                     "canvas-token configuration is missing! Please set the Canvas API access "
                     "token before attempting to use Canvas API functionality"
                 )
                 print("Canvas course listing failed: missing Canvas API access token.")
                 raise KeyError
-            cls._api = CanvasAPI(conf["canvas-token"], conf["canvas-host"])
+            cls._api = CanvasAPI(token, conf["canvas-host"])
 
         return cls._api
 

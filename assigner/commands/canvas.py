@@ -1,4 +1,5 @@
 import logging
+import os
 
 from prettytable import PrettyTable
 
@@ -30,7 +31,8 @@ def add_to_courses(courses, course_id: int, section: str) -> None:
 def import_from_canvas(conf, backend, args):
     """Imports students from a Canvas course to the roster.
     """
-    if 'canvas-token' not in conf:
+    token = os.getenv("ASSIGNER_CANVAS_TOKEN") or conf.get("canvas-token")
+    if not token:
         logger.error(
             "canvas-token configuration is missing! Please set the Canvas API access "
             "token before attempting to import users from Canvas"
@@ -43,7 +45,7 @@ def import_from_canvas(conf, backend, args):
     force = args.force
     username_column = args.username_column
 
-    canvas = CanvasAPI(conf["canvas-token"], conf["canvas-host"])
+    canvas = CanvasAPI(token, conf["canvas-host"]) 
 
     try:
         students = canvas.get_course_students(course_id)

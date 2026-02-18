@@ -30,7 +30,7 @@ V2 = {
                             "type": "string",
                         },
                     },
-                    "required" : ["name", "token", "host"],
+                    "required" : ["name", "host"],
                     "additionalProperties": False,
                 },
                 { # Mock
